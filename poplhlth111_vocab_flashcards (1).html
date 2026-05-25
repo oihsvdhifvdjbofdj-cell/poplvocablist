@@ -1,0 +1,214 @@
+
+<style>
+  .container { padding: 1rem 0; font-size: 15px; color: var(--color-text-primary); }
+  .tabs { display: flex; gap: 8px; margin-bottom: 1.5rem; }
+  .tab { padding: 8px 20px; border: 0.5px solid var(--color-border-secondary); border-radius: var(--border-radius-md); cursor: pointer; background: var(--color-background-primary); color: var(--color-text-secondary); font-size: 14px; }
+  .tab.active { background: var(--color-background-secondary); color: var(--color-text-primary); font-weight: 500; }
+  .section-title { font-size: 13px; font-weight: 500; color: var(--color-text-secondary); text-transform: uppercase; letter-spacing: 0.05em; margin: 1.5rem 0 0.5rem; padding-bottom: 6px; border-bottom: 0.5px solid var(--color-border-tertiary); }
+  .term-row { display: flex; align-items: baseline; gap: 12px; padding: 10px 0; border-bottom: 0.5px solid var(--color-border-tertiary); }
+  .term-num { font-size: 12px; color: var(--color-text-tertiary); min-width: 26px; }
+  .term-name { font-weight: 500; min-width: 220px; flex-shrink: 0; }
+  .term-def { color: var(--color-text-secondary); font-size: 14px; line-height: 1.5; }
+  .hidden-def { color: transparent; background: var(--color-background-secondary); border-radius: 4px; user-select: none; cursor: pointer; padding: 0 4px; }
+  .hidden-def.revealed { color: var(--color-text-secondary); background: transparent; cursor: default; }
+  .reveal-btn { margin: 1rem 0; padding: 8px 16px; border: 0.5px solid var(--color-border-secondary); border-radius: var(--border-radius-md); background: var(--color-background-primary); cursor: pointer; font-size: 13px; color: var(--color-text-secondary); }
+  .search-bar { width: 100%; padding: 8px 12px; border: 0.5px solid var(--color-border-secondary); border-radius: var(--border-radius-md); background: var(--color-background-primary); color: var(--color-text-primary); font-size: 14px; margin-bottom: 1rem; box-sizing: border-box; }
+  .panel { display: none; }
+  .panel.active { display: block; }
+</style>
+<div class="container">
+  <h2 class="sr-only">POPLHLTH 111 key vocabulary and definitions study tool</h2>
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('terms')">Term list</button>
+    <button class="tab" onclick="switchTab('answers')">Answer key</button>
+  </div>
+
+  <div id="terms" class="panel active">
+    <input class="search-bar" type="text" placeholder="Search terms..." oninput="filterTerms(this.value)" />
+    <div id="term-list"></div>
+  </div>
+
+  <div id="answers" class="panel">
+    <button class="reveal-btn" onclick="revealAll()">Reveal all definitions</button>
+    <div id="answer-list"></div>
+  </div>
+</div>
+
+<script>
+const data = [
+  { section: "Study design & epidemiology", terms: [
+    ["Prospective cohort study", "An observational study where exposure status is measured at baseline, then participants are followed forward in time to observe outcomes."],
+    ["Randomised controlled trial (RCT)", "An experimental study where participants are randomly allocated to exposure/intervention or comparison groups to assess effect on outcomes."],
+    ["Cross-sectional study", "A study that measures exposure and outcome at the same point in time — a snapshot of the population."],
+    ["Case-control study", "A study that starts with people who have the outcome (cases) and compares their past exposures to people without the outcome (controls)."],
+    ["GATE frame", "A visual tool used to summarise the key components of an epidemiological study: Population, Exposure/Comparison, Time, and Outcome."],
+    ["PECOT", "Acronym for the components of the GATE frame: Participants, Exposure, Comparison, Outcome, Time."],
+    ["EGO", "Exposure Group Outcome — the rate of outcome in the exposed/intervention group."],
+    ["CGO", "Comparison Group Outcome — the rate of outcome in the unexposed/comparison group."],
+    ["Risk Ratio (RR)", "EGO ÷ CGO. A ratio measure of association comparing risk in the exposed vs unexposed group. RR=1 means no difference."],
+    ["Risk Difference (RD)", "EGO − CGO. An absolute measure of extra disease in the exposed group attributable to the exposure."],
+    ["95% Confidence Interval (CI)", "A range of values within which we are 95% confident the true population value lies. If it crosses the null (RR=1 or RD=0), the result is not statistically significant."],
+    ["RAMBOMAN", "Acronym for non-random error types in epidemiology: Representativeness, Attrition/loss to follow-up, Measurement, Bias, Observation, Maintenance, Allocation, Non-response."],
+    ["Selection bias", "Error arising when the study population is not representative of the target population, distorting results."],
+    ["Confounding", "Distortion of an association by a third variable (confounder) that is related to both the exposure and the outcome."],
+    ["Reverse causality bias", "Bias where the outcome influences the exposure rather than vice versa — common in cross-sectional studies."],
+    ["Bradford Hill criteria", "A set of criteria used to assess whether an observed association is likely to be causal, including strength, consistency, temporality, biological gradient, and plausibility."],
+    ["Temporality", "Bradford Hill criterion: the exposure must precede the outcome in time for causality to be possible."],
+    ["Biological gradient (dose-response)", "Bradford Hill criterion: as the dose of exposure increases, the risk of outcome increases in a stepwise manner."],
+    ["Consistency", "Bradford Hill criterion: the association is observed repeatedly across different populations and study designs."],
+    ["Rothman's causality pie", "A model showing that disease results from combinations of component causes forming sufficient causes. A necessary cause appears in every sufficient cause."],
+    ["Sufficient cause", "A complete set of component causes that, together, inevitably produce disease."],
+    ["Necessary cause", "A component cause that must be present in every sufficient cause for a disease to occur."],
+  ]},
+  { section: "Measures of inequity", terms: [
+    ["Extremal Quotient (EQ)", "Highest group value ÷ lowest group value. A relative measure of spread across multiple groups."],
+    ["Range", "Highest group value − lowest group value. An absolute measure of spread across multiple groups."],
+    ["Health inequity", "Differences in health outcomes that are unfair, avoidable, and systematically related to social disadvantage."],
+    ["Preston Curve", "A graph showing the relationship between national income (GDP per capita, x-axis) and life expectancy (y-axis)."],
+    ["Lorenz Curve", "A graphical tool to measure income inequality — plots the cumulative share of income against cumulative share of population."],
+    ["Gini coefficient", "A single number (0–1) derived from the Lorenz Curve measuring income inequality; 0 = perfect equality, 1 = perfect inequality."],
+    ["NZDep", "New Zealand Index of Deprivation — an area-level measure of socioeconomic deprivation based on census variables such as income, employment, car ownership, and housing."],
+    ["Ecological fallacy", "The error of assuming that associations observed at the group/area level apply to individuals within that group."],
+    ["Prioritised ethnicity output", "A method of classifying ethnicity where people who identify with multiple groups are assigned to one group in a priority order (Māori > Pacific > Asian > MELAA > Other > European)."],
+    ["Total response ethnicity", "A method of ethnicity output where a person is counted in every ethnic group they identify with."],
+    ["Health Service Utilisation (HSU) population", "A population denominator derived from people who have used health services, rather than from census data."],
+    ["Population Attributable Risk (PAR)", "PGO − CGO. The amount of extra disease in the total population attributable to a risk factor, combining both prevalence of exposure and strength of association."],
+  ]},
+  { section: "Screening", terms: [
+    ["Screening", "Applying a test to a population to identify unrecognised disease or risk factors before symptoms appear, enabling early treatment."],
+    ["Sensitivity", "True positives ÷ all with disease (a ÷ a+c). How well the test detects those who have the disease. High sensitivity = few false negatives (SnNout)."],
+    ["Specificity", "True negatives ÷ all without disease (d ÷ b+d). How well the test correctly identifies those without the disease. High specificity = few false positives (SpPin)."],
+    ["Positive Predictive Value (PPV)", "True positives ÷ all test positives (a ÷ a+b). Probability a positive test result reflects true disease. Affected by prevalence."],
+    ["Negative Predictive Value (NPV)", "True negatives ÷ all test negatives (d ÷ c+d). Probability a negative result means truly no disease. Affected by prevalence."],
+    ["Gold standard test", "The best available diagnostic test considered closest to the truth, usually expensive or invasive (e.g. colonoscopy for bowel cancer)."],
+    ["Pre-clinical phase", "The period when disease exists biologically but has not yet produced symptoms — the key window for secondary prevention via screening."],
+    ["Disability weight", "A number between 0 and 1 assigned to a health condition representing its severity; used in calculating YLD for DALYs."],
+  ]},
+  { section: "Prevention & health promotion", terms: [
+    ["Primary prevention", "Preventing disease before it develops by reducing risk factors (e.g. vaccination, seatbelt laws). Reduces incidence."],
+    ["Secondary prevention", "Early detection and treatment of disease before symptoms become severe (e.g. cancer screening). Reduces prevalence/severity."],
+    ["Tertiary prevention", "Reducing complications, disability, and improving quality of life after disease is established (e.g. cardiac rehabilitation)."],
+    ["Health promotion", "The process of enabling people to increase control over their health and its determinants to improve wellbeing."],
+    ["Health protection", "Actions focused on environmental hazards and risks to protect populations from harm (e.g. food safety laws, air quality regulation)."],
+    ["Disease prevention", "Specific strategies aimed at preventing disease occurrence, progression, or complications."],
+    ["Ottawa Charter", "A 1986 WHO framework for health promotion with 3 core strategies (Enable, Advocate, Mediate) and 5 priority action areas."],
+    ["Ottawa Charter — 5 action areas", "Build healthy public policy; Create supportive environments; Strengthen community action; Develop personal skills; Reorient health services."],
+    ["Ottawa Charter — Enable", "Helping people gain resources, skills, and opportunities needed for healthy choices — empowerment at the individual level."],
+    ["Ottawa Charter — Advocate", "Promoting political, social, and environmental changes that improve health and equity — action at the systems level."],
+    ["Ottawa Charter — Mediate", "Bringing together groups with competing interests to work toward shared health goals."],
+    ["Population-based (mass) strategy", "Targeting the entire population to shift risk slightly across everyone — produces large aggregate population benefit (Geoffrey Rose)."],
+    ["High-risk (individual) strategy", "Targeting only those identified as being at high risk — tailored, but limited population-level impact."],
+    ["Harm reduction", "Policies and interventions that aim to reduce the negative consequences of risky behaviours without requiring abstinence (e.g. needle exchange programmes)."],
+    ["Alma Ata Declaration (1978)", "Declaration establishing primary health care principles and recognising that health depends on social conditions, not just healthcare."],
+  ]},
+  { section: "Māori health frameworks", terms: [
+    ["Te Pae Mahutonga", "A Māori health promotion model by Professor Sir Mason Durie, based on the Southern Cross, with 4 key tasks and 2 prerequisites."],
+    ["Mauriora", "Te Pae Mahutonga task: securing Māori cultural identity — language, tikanga, tūrangawaewae."],
+    ["Waiora", "Te Pae Mahutonga task: protecting relationships with the physical environment — healthy housing, clean water, safe communities."],
+    ["Toiora", "Te Pae Mahutonga task: promoting healthy lifestyles — eating, exercise, smoking cessation — shaped by social context."],
+    ["Te Oranga", "Te Pae Mahutonga task: enabling full participation in society — education, employment, political decision-making."],
+    ["Ngā Manukura", "Te Pae Mahutonga prerequisite: professional and community leadership — enabling Māori-led health promotion."],
+    ["Te Mana Whakahaere", "Te Pae Mahutonga prerequisite: autonomy and self-determination — communities control their own health priorities and solutions."],
+    ["Kotahitanga", "Unity and collective action — acting together for the common good."],
+    ["Tino rangatiratanga", "Māori self-determination and sovereignty — the right to govern oneself."],
+  ]},
+  { section: "Population health ethics", terms: [
+    ["Right to health (R2H)", "The entitlement to conditions that enable health — not a right to be healthy, but to access health-enabling systems and environments."],
+    ["Harm principle (Mill)", "The state can only restrict individual liberty to prevent harm to others — not simply to benefit the individual."],
+    ["Principle of necessity", "Coercion is only justified if the intervention is the minimum required to achieve the public health goal."],
+    ["Principle of proportionality", "The level of restriction imposed must be proportionate to the seriousness of the health threat."],
+    ["Autonomy", "The capacity and right to make decisions according to one's own values — self-determination."],
+    ["Liberty right", "A protected sphere in which individuals can decide how to act without interference from others."],
+    ["Coercion", "Use of force or threats of force to influence behaviour — includes mandates, fines, restrictions."],
+    ["Social compact", "The idea that individuals give the state some powers in exchange for protection of their collective wellbeing."],
+    ["Solidarity", "Acting for the common good and supporting others, even without legal compulsion."],
+    ["State obligations — Respect", "The duty not to interfere with people's enjoyment of the right to health (e.g. no discriminatory barriers)."],
+    ["State obligations — Protect", "The duty to prevent third parties (e.g. industry) from interfering with the right to health."],
+    ["State obligations — Fulfil", "The duty to take affirmative steps to realise the right to health (e.g. adopt policies to reduce inequities)."],
+    ["ICESCR Article 12", "International Covenant on Economic, Social and Cultural Rights — explicitly recognises the right to the highest attainable standard of health."],
+    ["UNDRIP", "UN Declaration on the Rights of Indigenous Peoples (2007) — recognises Indigenous peoples' rights including to health and traditional practices."],
+    ["Equity vs equality", "Equity = fairness based on need (different treatment to achieve same outcomes). Equality = same treatment regardless of need."],
+  ]},
+  { section: "Global burden of disease & DALYs", terms: [
+    ["DALY", "Disability Adjusted Life Year — a summary measure equal to YLL + YLD, representing one lost healthy year of life."],
+    ["YLL (Years of Life Lost)", "Mortality component of DALYs — years lost due to premature death relative to expected life expectancy."],
+    ["YLD (Years Lived with Disability)", "Morbidity component of DALYs — number of cases × duration × disability weight."],
+    ["GBD project", "Global Burden of Disease project — uses DALYs to standardise and compare disease burden across countries, including both fatal and non-fatal outcomes."],
+    ["Group 1 diseases", "Communicable diseases, maternal, perinatal, and nutritional conditions in the GBD classification."],
+    ["Group 2 diseases", "Non-communicable diseases (NCDs) — e.g. heart disease, stroke, cancer, diabetes."],
+    ["Group 3 diseases", "Injuries — e.g. road traffic crashes, falls, self-harm."],
+    ["Medical model of disability", "Disability is located in the individual's impairment and the goal is to fix or rehabilitate the individual."],
+    ["Social model of disability", "Disability results from societal barriers and attitudes — the goal is to remove barriers and create inclusive environments."],
+    ["Epidemiologic transition", "The shift in a population's disease burden from communicable diseases to non-communicable diseases as development occurs."],
+    ["Double burden of disease", "When low/middle-income countries face both communicable diseases and rising NCDs simultaneously."],
+  ]},
+  { section: "Prioritisation & PAR", terms: [
+    ["Descriptive evidence", "Evidence that describes who is most affected, how big the problem is, and whether it is changing over time."],
+    ["Explanatory evidence", "Evidence that identifies risk and protective factors and explains why health differences exist between groups."],
+    ["Evaluative evidence", "Evidence about whether interventions work, for whom, how well, and at what cost."],
+    ["Opportunity cost", "Funding one health priority means not funding another — the foregone benefit of the next best alternative."],
+    ["Population Attributable Risk (PAR)", "PGO − CGO — extra disease in the total population attributable to a risk factor; useful for prioritisation because it reflects both prevalence and association strength."],
+  ]},
+  { section: "SDGs & big data", terms: [
+    ["Sustainable Development Goals (SDGs)", "17 global goals adopted by UN member states in 2015 to reduce poverty, inequality, and environmental harm by 2030."],
+    ["Leave no one behind", "Core SDG principle — progress must be measured in disaggregated data to ensure the most disadvantaged groups are not overlooked."],
+    ["4 V's of big data", "Volume (storage capacity), Velocity (speed of creation/analysis), Variety (types of data), Veracity (accuracy and credibility)."],
+    ["Doughnut model (Raworth)", "Framework with an ecological ceiling (planetary limits) and social foundation (minimum needs) — sustainable living lies in between."],
+    ["Co-benefits", "Actions that simultaneously reduce greenhouse gas emissions and improve population health (e.g. active transport, plant-based diets)."],
+    ["Climate tipping point", "A threshold where climate change becomes self-reinforcing and potentially irreversible — e.g. ice-albedo feedback loop."],
+    ["Commercial determinants of health", "Ways the private sector shapes health through marketing, lobbying, and product design — a subset of social determinants."],
+  ]},
+  { section: "COVID-19 & pandemic response", terms: [
+    ["Elimination strategy", "Reducing cases to zero domestically for prolonged periods using border closure and lockdowns — NZ's chosen COVID-19 strategy."],
+    ["Eradication", "Reducing a disease to zero globally and permanently (e.g. smallpox)."],
+    ["Reff (effective reproduction number)", "The average number of new infections caused by one case in a population with some immunity. Above 1 = exponential growth."],
+    ["Excess mortality", "Deaths above the expected baseline for a given period — used to compare pandemic impact across countries."],
+    ["Public health surveillance", "Continuous, systematic collection, analysis, and interpretation of health data — used as an early warning system and to monitor interventions."],
+  ]},
+];
+
+function buildTermList(filter) {
+  const el = document.getElementById('term-list');
+  let html = '';
+  let n = 0;
+  data.forEach(s => {
+    const filtered = s.terms.filter(t => !filter || t[0].toLowerCase().includes(filter.toLowerCase()) || t[1].toLowerCase().includes(filter.toLowerCase()));
+    if (!filtered.length) return;
+    html += `<div class="section-title">${s.section}</div>`;
+    filtered.forEach(t => {
+      n++;
+      html += `<div class="term-row"><span class="term-num">${n}</span><span class="term-name">${t[0]}</span></div>`;
+    });
+  });
+  el.innerHTML = html;
+}
+
+function buildAnswerList() {
+  const el = document.getElementById('answer-list');
+  let html = '';
+  let n = 0;
+  data.forEach(s => {
+    html += `<div class="section-title">${s.section}</div>`;
+    s.terms.forEach(t => {
+      n++;
+      html += `<div class="term-row"><span class="term-num">${n}</span><span class="term-name">${t[0]}</span><span class="term-def hidden-def" onclick="reveal(this)">${t[1]}</span></div>`;
+    });
+  });
+  el.innerHTML = html;
+}
+
+function reveal(el) { el.classList.add('revealed'); }
+function revealAll() { document.querySelectorAll('.hidden-def').forEach(e => e.classList.add('revealed')); }
+
+function filterTerms(val) { buildTermList(val); }
+
+function switchTab(name) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.getElementById(name).classList.add('active');
+  event.target.classList.add('active');
+}
+
+buildTermList('');
+buildAnswerList();
+</script>
